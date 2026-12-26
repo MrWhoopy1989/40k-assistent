@@ -104,12 +104,13 @@ function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function T(s){if(s==null)return'';let h=esc(s);h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
  h=h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,k,l)=>kwSpan(k,l||k));
- h=h.replace(/\{RANGE\}/g,range()+'"');return h}
+ h=h.replace(/\{RANGE\}/g,range()+'"').replace(/\{CRANGE\}/g,crange()+'"').replace(/\{BPRANGE\}/g,Math.min(12,crange()+3)+'"');return h}
 function kwSpan(k,l){const key=k.replace(/&amp;/g,'&').replace(/&quot;/g,'"');if(!D.glossary[key])console.warn('fehlt im Glossar:',key);
  return `<span class="kw" data-k="${esc(key)}">${l}</span>`}
 function wkey(s){s=s.trim().toUpperCase();if(s.startsWith('ANTI-'))return'ANTI-X Y+';if(s.startsWith('MELTA'))return'MELTA X';if(s.startsWith('RAPID FIRE'))return'RAPID FIRE X';
  if(s.startsWith('SUSTAINED HITS'))return'SUSTAINED HITS X';if(s==='BLAST')return'BLAST (X)';return s}
 function range(){const r=round();return r<=1?3:r==2?6:9}
+function crange(){return Math.min(12,range()+(D.meta.charRangeBonus||0))}
 // ---- steps
 function steps(){const a=[{id:'pre',kind:'pre',r:0}];
  for(let r=1;r<=5;r++){a.push({id:`r${r}-start`,kind:'start',r});
@@ -136,7 +137,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 function hdr(){const st=cur();let lbl;
  if(st.kind==='pre')lbl='<b>Vor dem Spiel</b>';else if(st.kind==='done')lbl='<b>Spielende</b>';
  else lbl=`Runde <b>${st.r}</b>`+(st.kind==='phase'?` · ${st.who==='me'?'Dein Zug':'Gegnerzug'}`:'');
- hRound.innerHTML=lbl;hRange.innerHTML=`${kwSpan('Contagion Range','Contagion')} <b>${range()}"</b>`;
+ hRound.innerHTML=lbl;hRange.innerHTML=`${kwSpan('Contagion Range','Contagion')} <b>${range()}"</b>`+(D.meta.charRangeBonus?` · Char. <b>${crange()}"</b>`:'');
  const pl=D.plagues.find(p=>p.id===S.plague);hPlague.innerHTML=pl?`Plague: <b>${kwSpan(pl.key,pl.short)}</b>`:'Plague: <b>?</b>';
  hCP.textContent=S.cp+' CP';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  const n=steps().length;pos.textContent=`${S.step+1} / ${n}`;nav.style.display=tab==='game'?'':'none'}
@@ -187,7 +188,7 @@ function viewUnits(){let h='<h2>Deine Einheiten</h2><div class="sub">Tippe auf u
   h+=`<div class="sub" style="margin-top:6px">Keywords: ${esc(u.keywords)}</div></div>`});return h}
 function viewStrats(){const st=cur();const now=new Set(items(st).filter(it=>it.strat&&ok(it,st)).map(it=>it.strat));
  let h='<h2>Stratagems</h2><div class="sub">Grün umrandet = passt in die aktuelle Phase. Jedes Stratagem max. 1× pro Phase, jede Einheit max. 1 Stratagem pro Phase, nie auf battle-shocked Einheiten.</div>';
- for(const grp of [D.meta.detachment,'Core']){h+=`<h3>${grp==='Core'?'Core Stratagems (alle Armeen)':'Detachment: '+esc(grp)}</h3>`;
+ const grps=[...new Set(D.stratagems.map(s=>s.src))].sort((a,b)=>(a==='Core')-(b==='Core'));for(const grp of grps){h+=`<h3>${grp==='Core'?'Core Stratagems (alle Armeen)':'Detachment: '+esc(grp==='Paragons'?'Paragons of Putrescence':grp)}</h3>`;
   D.stratagems.filter(s=>s.src===grp).forEach(s=>{h+=`<div class="strat ${s.timing} ${now.has(s.name)?'now':''}" onclick="openPop('${esc(s.name).replace(/'/g,"\\'")}')"><div class="nm">${esc(s.name)} · ${esc(s.cp)} CP</div><div class="meta">${esc(s.when)}</div><div>${esc(s.effect)}</div></div>`})}
  return h}
 function viewRules(){const q=(S.q||'').toLowerCase();const keys=Object.keys(D.glossary).sort((a,b)=>a.localeCompare(b,'de'));
