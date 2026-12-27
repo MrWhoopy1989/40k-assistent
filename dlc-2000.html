@@ -17,6 +17,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#14160f,#14160
 .cpv{font-size:20px;font-weight:800;color:var(--acc);min-width:58px;text-align:center}
 .tabs{max-width:760px;margin:6px auto 0;display:flex;gap:4px}
 .tabs button{flex:1;padding:7px 4px;border:1px solid var(--line);background:var(--card);border-radius:10px 10px 0 0;font-size:14px;color:var(--mut)}
+.tabs a.tablink{flex:1;padding:7px 4px;border:1px solid var(--line);background:var(--card);border-radius:10px 10px 0 0;font-size:14px;color:var(--mut);text-align:center;text-decoration:none}
 .tabs button.on{background:var(--card2);color:var(--fg);border-bottom-color:var(--card2);font-weight:700}
 h2{font-size:21px;margin:14px 0 4px}h3{font-size:16px;margin:14px 0 6px;color:var(--acc)}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;vertical-align:middle;margin-left:6px}
@@ -86,7 +87,7 @@ input.num{width:64px;text-align:center}
   <span class="pill" id="hRound"></span><span class="pill" id="hRange"></span><span class="pill" id="hPlague"></span>
   <div class="cp"><button onclick="cpAdd(-1,'manuell')">−</button><div class="cpv" id="hCP"></div><button onclick="cpAdd(1,'manuell')">+</button></div>
  </div>
- <div class="tabs"><button data-t="game">Spiel</button><button data-t="units">Einheiten</button><button data-t="strats">Stratagems</button><button data-t="rules">Regeln A–Z</button></div>
+ <div class="tabs"><button data-t="game">Spiel</button><button data-t="units">Einheiten</button><button data-t="strats">Stratagems</button><button data-t="rules">Regeln A–Z</button><a class="tablink" href="https://mrwhoopy1989.github.io/40k-assistent/sicht.html">👁️ Sicht</a></div>
 </header>
 <div class="wrap" id="main"></div>
 <div class="nav" id="nav"><div class="in"><button onclick="go(-1)">◀ Zurück</button><div class="pos" id="pos"></div><button class="next" onclick="go(1)">Weiter ▶</button></div></div>
